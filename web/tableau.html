@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Tableau de bord – Cockpit</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/pages/tableau.js"></script>
+</head>
+<body class="page-tableau">
+  <div class="mise-en-page">
+    <header class="barre">
+      <a class="marque" href="./"><span class="horizon" aria-hidden="true"></span>Cockpit</a>
+      <nav class="onglets-page" aria-label="Pages">
+        <a href="./">Carnet</a><a href="tableau.html" aria-current="page">Tableau de bord</a>
+      </nav>
+      <div class="actions">
+        <a id="b-parametres" class="bouton bouton-picto" href="parametres.html" title="Paramètres" aria-label="Paramètres">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z"/></svg></a>
+      </div>
+    </header>
+    <main class="tableau">
+      <section id="kpi-tableau" class="kpis-tableau" aria-label="Indicateurs des 365 derniers jours"></section>
+      <div id="commandes" class="commandes-tableau"></div>
+      <div id="cartes" class="cartes-tableau"></div>
+    </main>
+  </div>
+  <div id="message" class="message" popover="manual" role="status"></div>
+</body>
+</html>

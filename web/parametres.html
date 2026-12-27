@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Paramètres – Cockpit</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/pages/parametres.js"></script>
+</head>
+<body class="page-parametres">
+  <div class="mise-en-page">
+    <header class="barre">
+      <a class="bouton" href="./"><span aria-hidden="true">←</span> Carnet</a>
+      <h1 class="titre-page">Paramètres</h1>
+    </header>
+    <main id="parametres" class="parametres">
+      <div class="onglets" role="tablist" aria-label="Paramètres">
+        <button type="button" role="tab" aria-controls="aeroports" aria-selected="true">Aéroports</button>
+        <button type="button" role="tab" aria-controls="enregistreur" aria-selected="false" tabindex="-1">Enregistreur Windows</button>
+        <button type="button" role="tab" aria-controls="fshub" aria-selected="false" tabindex="-1">FsHub</button>
+        <button type="button" role="tab" aria-controls="application" aria-selected="false" tabindex="-1">Application</button>
+      </div>
+
+      <div id="aeroports" role="tabpanel">
+        <section class="module" aria-labelledby="titre-aeroports">
+          <h2 id="titre-aeroports" class="titre-module">Aéroports et pistes</h2>
+          <p class="aide">Les noms d'aéroports, les pistes, la distance au seuil et l'écart à l'axe viennent d'OurAirports, base libre tenue à jour
+            par ses contributeurs. La mise à jour télécharge les deux fichiers (≈ 17 Mo), puis recalcule les vols enregistrés et les vols importés
+            de FsHub (depuis leur copie locale, sans les retélécharger). Elle prend une à deux minutes ; la base est sauvegardée avant.</p>
+          <dl id="faits-aeroports" class="faits"><div><dt>État</dt><dd>Chargement…</dd></div></dl>
+          <p class="ligne-actions">
+            <button id="b-aeroports" class="bouton principal" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg><span>Mettre à jour</span>
+            </button>
+            <span id="etape-aeroports" class="aide" role="status"></span>
+          </p>
+        </section>
+      </div>
+
+      <div id="enregistreur" role="tabpanel" hidden>
+        <section class="module" aria-labelledby="titre-enregistreur">
+          <h2 id="titre-enregistreur" class="titre-module">Installer l’enregistreur sur le PC de jeu</h2>
+          <p class="aide">L’enregistreur est un petit programme qui tourne à côté de Microsoft Flight Simulator 2024. Il lit la position et les mesures de
+            l’avion, puis les envoie à ce site, qui en fait un vol : trace, décollages, atterrissages. Comptez cinq minutes, une seule fois.</p>
+          <p id="temoin-enregistreur" class="temoin" role="status">Lecture de l’état…</p>
+          <p id="note-version" class="aide" hidden>Ce site fournit la version <b id="version-site"></b> : fermez l’enregistreur, téléchargez-le de nouveau
+            (étape 2) et extrayez-le au même endroit en remplaçant les fichiers. Les vols en attente sont gardés.</p>
+
+          <ol class="etapes">
+            <li><div>
+              <h3>Installer Python</h3>
+              <p>Python est le langage dans lequel l’enregistreur est écrit ; Windows ne le fournit pas. Clic droit sur le bouton Démarrer, « Terminal »,
+                puis collez cette ligne et validez :</p>
+              <code class="commande">winget install -e --id Python.Python.3.13</code>
+              <p class="aide">Déjà un Python 64 bits sur ce PC ? Passez à l’étape 2. Si la commande « winget » est inconnue, prenez l’installateur
+                « Windows installer (64-bit) » sur <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org</a> et cochez
+                « Add python.exe to PATH » sur son premier écran.</p>
+            </div></li>
+            <li><div>
+              <h3>Télécharger l’enregistreur</h3>
+              <p>Ouvrez cette page sur le PC de jeu : le fichier est préparé avec l’adresse ci-dessous, vous n’aurez rien à configurer.</p>
+              <label class="champ-adresse"><span>Adresse de Cockpit, vue du PC de jeu</span><input id="adresse-site" type="url" spellcheck="false" autocomplete="off"></label>
+              <p id="note-adresse" class="aide" hidden>Cette adresse ne fonctionne que si Cockpit et MSFS tournent sur le même ordinateur. Sinon, remplacez-la par
+                celle du serveur, par exemple http://192.168.1.20:8102.</p>
+              <p><a id="lien-enregistreur" class="bouton principal" download>Télécharger l’enregistreur (zip)</a></p>
+              <p class="aide">Si le navigateur hésite devant ce fichier, choisissez « Conserver » : il vient de votre propre serveur.</p>
+            </div></li>
+            <li><div>
+              <h3>Extraire le zip</h3>
+              <p>Clic droit sur le fichier téléchargé, « Extraire tout », et choisissez un dossier durable, par exemple <b>C:\Cockpit</b>. Ne lancez rien
+                depuis l’intérieur du zip : Windows l’ouvre comme un dossier, mais le programme n’y trouverait pas ses fichiers.</p>
+            </div></li>
+            <li><div>
+              <h3>Lancer</h3>
+              <p>Dans le dossier extrait, double-cliquez sur <b>lancer_enregistreur.bat</b>. La première fois, il prépare Python et installe la
+                bibliothèque SimConnect, celle qui parle au simulateur : une minute environ, avec Internet.</p>
+              <p class="aide">Windows peut afficher « Windows a protégé votre ordinateur », comme pour tout programme non signé. Cliquez sur « Informations
+                complémentaires » puis « Exécuter quand même ». Le programme est lisible : ouvrez ses fichiers dans le Bloc-notes si vous voulez vérifier.</p>
+            </div></li>
+            <li><div>
+              <h3>Vérifier</h3>
+              <p>La fenêtre noire doit dire « relié à Cockpit », et la ligne en haut de cette page passe au vert. « MSFS 2024 injoignable » est normal tant que
+                le simulateur n’est pas lancé.</p>
+            </div></li>
+            <li><div>
+              <h3>Voler</h3>
+              <p>Laissez la fenêtre ouverte (réduite, si vous voulez) et volez. Le vol apparaît dans le <a href="./">Carnet</a> quand il est terminé : en quittant
+                vers le menu puis en chargeant un autre vol, en fermant MSFS, ou après dix minutes de pause.</p>
+            </div></li>
+          </ol>
+
+          <details class="depannage">
+            <summary>Le lancer automatiquement avec Windows</summary>
+            <p>Touches Windows + R, tapez <b>shell:startup</b> et validez : un dossier s’ouvre. Avec le bouton droit, faites-y glisser
+              lancer_enregistreur.bat et choisissez « Créer les raccourcis ici ». L’enregistreur attendra MSFS tout seul à chaque démarrage.</p>
+            <p>Vous lancez déjà MSFS par un fichier .bat ? Ajoutez-y plutôt cette ligne (avec votre dossier) :</p>
+            <code class="commande">start "Cockpit" /min "C:\Cockpit\Cockpit-Enregistreur\lancer_enregistreur.bat"</code>
+            <p>Un seul enregistreur tourne à la fois : un second lancé par erreur s’arrête de lui-même.</p>
+          </details>
+          <details class="depannage">
+            <summary>En cas de souci</summary>
+            <dl>
+              <dt>« Cockpit injoignable »</dt>
+              <dd>Ouvrez l’adresse de l’étape 2 dans le navigateur du PC de jeu. Si la page ne s’affiche pas, le serveur est éteint, l’adresse est fausse ou un
+                pare-feu bloque son port. Si elle s’affiche, corrigez l’adresse dans le fichier <b>.env</b> du dossier, avec le Bloc-notes.</dd>
+              <dt>« aucun Python 64 bits trouvé »</dt>
+              <dd>Refaites l’étape 1, fermez la fenêtre noire, puis relancez le fichier : Windows ne voit un nouveau programme que dans une fenêtre neuve.</dd>
+              <dt>SimConnect ne s’installe pas</dt>
+              <dd>Vérifiez la connexion Internet. Si l’erreur persiste, supprimez le sous-dossier <b>.venv</b> et relancez : il sera recréé.</dd>
+              <dt>« Un enregistreur tourne déjà »</dt>
+              <dd>Une autre fenêtre « Cockpit - Enregistreur » est ouverte, parfois réduite : c’est elle qui enregistre.</dd>
+              <dt>Mon vol n’apparaît pas</dt>
+              <dd>Il arrive une fois terminé (étape 6). Une session où l’avion n’a presque pas bougé n’est pas gardée. Le détail est dans
+                <b>journal\enregistreur.log</b>.</dd>
+              <dt>Le serveur était éteint pendant mon vol</dt>
+              <dd>Rien n’est perdu : le vol attend sur le PC, dans le dossier <b>tampon</b>, et part dès que Cockpit répond.</dd>
+            </dl>
+          </details>
+          <details class="depannage">
+            <summary>Ce que l’enregistreur lit et envoie</summary>
+            <p>Position, altitude, hauteur au-dessus du sol, vitesse sol, taux vertical, facteur de charge (g), contact avec le sol, pause, et l’identité de
+              l’avion (nom, modèle, immatriculation, compagnie, numéro de vol). Rien d’autre, et uniquement vers l’adresse de l’étape 2.</p>
+          </details>
+        </section>
+
+        <section class="module" aria-labelledby="titre-reglages-enregistreur">
+          <h2 id="titre-reglages-enregistreur" class="titre-module">Réglages de l’enregistreur</h2>
+          <p class="aide">Les valeurs d’origine conviennent à tous les avions. L’enregistreur lit ces réglages à son lancement : après un changement,
+            fermez sa fenêtre et relancez-le.</p>
+          <div id="reglages-enregistreur"></div>
+          <details class="depannage technique">
+            <summary>Réglages techniques : envois et connexion</summary>
+            <div id="reglages-techniques"></div>
+          </details>
+        </section>
+      </div>
+
+      <div id="fshub" role="tabpanel" hidden>
+        <section class="module" aria-labelledby="titre-fshub">
+          <h2 id="titre-fshub" class="titre-module">Reprendre vos vols de FsHub</h2>
+          <p class="aide">Facultatif. Si vous utilisez déjà FsHub, Cockpit peut ajouter vos anciens vols au carnet : trajet, avion, aéroports et taux
+            d’atterrissage. FsHub ne donne ni l’altitude ni les g.</p>
+          <dl id="faits-fshub" class="faits"><div><dt>État</dt><dd>Chargement…</dd></div></dl>
+          <form id="form-fshub" class="form-cle" hidden>
+            <p>Créez une clé personnelle sur FsHub, page <a href="https://fshub.io/settings/integrations" target="_blank" rel="noopener">Settings →
+              Integrations</a>, copiez-la, puis collez-la ici.</p>
+            <label class="champ-adresse"><span>Clé FsHub</span><input id="cle-fshub" type="password" required autocomplete="off" spellcheck="false"></label>
+            <p class="ligne-actions">
+              <button id="b-cle-fshub" class="bouton principal" type="submit">Vérifier et enregistrer la clé</button>
+              <button id="b-annuler-fshub" class="bouton" type="button" hidden>Annuler</button>
+            </p>
+            <p class="aide">Elle reste sur le serveur de Cockpit et ne sert qu’à lire vos vols. Elle n’est plus jamais affichée.</p>
+          </form>
+          <div id="actions-fshub" hidden>
+            <p class="ligne-actions">
+              <button id="b-fshub" class="bouton principal" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg><span>Importer mes vols</span>
+              </button>
+              <button id="b-remplacer-fshub" class="bouton" type="button">Remplacer la clé</button>
+              <button id="b-oublier-fshub" class="bouton" type="button">Oublier la clé</button>
+              <span id="etape-fshub" class="aide" role="status"></span>
+            </p>
+            <p class="aide">Le premier import prend une seconde environ par vol&nbsp;; vous pouvez fermer cette page. Les suivants n’ajoutent que les nouveaux
+              vols. Un vol déjà enregistré par Cockpit au même moment n’est pas importé, un vol que vous avez supprimé ne revient pas.</p>
+          </div>
+        </section>
+      </div>
+
+      <div id="application" role="tabpanel" hidden>
+        <section class="module" aria-labelledby="titre-application">
+          <h2 id="titre-application" class="titre-module">Fonctionnement du serveur</h2>
+          <p class="aide">Chaque changement est enregistré et appliqué aussitôt, sans redémarrage.</p>
+          <div id="reglages-application"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="message" class="message" popover="manual" role="status"></div>
+</body>
+</html>

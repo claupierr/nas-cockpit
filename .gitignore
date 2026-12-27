@@ -1,0 +1,10 @@
+.env
+data/
+essais/
+__pycache__/
+.venv/
+notes.txt
+*.bak-*
+enregistreur/tampon/
+enregistreur/journal/
+enregistreur/reglages-site.json

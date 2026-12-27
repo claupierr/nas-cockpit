@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Vol – Cockpit</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/maplibre-gl/maplibre-gl.js" defer></script>
+  <script type="module" src="js/pages/vol.js"></script>
+</head>
+<body class="page-vol">
+  <div class="mise-en-page">
+    <header class="barre">
+      <a class="bouton" href="./"><span aria-hidden="true">←</span> Carnet</a>
+    </header>
+
+    <main class="vol">
+      <aside id="panneau" class="panneau-vol" aria-label="Détail du vol"><p class="aide">Chargement…</p></aside>
+      <div class="zone-vol">
+        <button id="b-panneau" class="poignee-panneau" type="button" aria-controls="panneau" aria-expanded="true"
+                title="Replier ou déplier le panneau du vol"><span aria-hidden="true">‹</span></button>
+        <div id="carte" class="carte" aria-label="Trace du vol">
+          <div id="coloration" class="coloration"></div>
+        </div>
+        <section id="zone-profil" class="zone-profil" aria-label="Profil du vol">
+          <div id="poignee-profil" class="poignee" role="separator" aria-orientation="horizontal" tabindex="0"
+               aria-label="Hauteur du profil (flèches haut et bas)"></div>
+          <div class="barre-profil">
+            <button id="b-replier-profil" class="titre-table" type="button" aria-expanded="true" aria-controls="corps-profil">
+              <span>Profil</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+            </button>
+            <div id="commandes-profil" class="commandes-profil"></div>
+          </div>
+          <div id="corps-profil" class="cadre-profil"><div id="toile" class="toile"></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="fenetre-contact" class="fenetre" aria-labelledby="titre-contact">
+    <header><h2 id="titre-contact"></h2><span id="puces-contact"></span>
+      <button id="b-fermer" class="icone" type="button" title="Fermer" aria-label="Fermer"></button></header>
+    <div class="corps-fenetre"><dl id="valeurs-contact" class="valeurs-contact"></dl><div id="toile-contact" class="toile"></div></div>
+    <footer id="pied-contact" class="pied-fenetre"></footer>
+  </dialog>
+  <div id="message" class="message" popover="manual" role="status"></div>
+</body>
+</html>

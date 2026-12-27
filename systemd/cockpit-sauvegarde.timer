@@ -1,0 +1,11 @@
+[Unit]
+Description=Cockpit : sauvegarde de la base chaque jeudi à 03:40
+
+[Timer]
+# Dix minutes après celle de tracker (jeudi 03:30) : jamais deux sauvegardes en même temps
+OnCalendar=Thu *-*-* 03:40:00
+# Serveur éteint à l'heure prévue : sauvegarde au démarrage suivant
+Persistent=true
+
+[Install]
+WantedBy=timers.target

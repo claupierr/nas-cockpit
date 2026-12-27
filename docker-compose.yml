@@ -1,0 +1,16 @@
+# Démarrer : docker compose up -d        Mettre à jour : git pull && docker compose up -d --build
+services:
+  cockpit:
+    build: .
+    image: cockpit:local
+    container_name: cockpit
+    restart: unless-stopped
+    ports:
+      # Le premier nombre est le port de l'adresse du site. Cockpit n'a pas de mot de passe : réseau privé seulement.
+      # Pour n'y accéder que depuis cet ordinateur : "127.0.0.1:8102:8102"
+      - "8102:8102"
+    volumes:
+      - donnees:/app/data
+
+volumes:
+  donnees:

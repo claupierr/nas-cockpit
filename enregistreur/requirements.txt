@@ -1,0 +1,3 @@
+# Installe par lancer_enregistreur.bat au premier lancement. Version figee : le programme utilise des elements internes
+# de la bibliotheque (cockpit_enr/simulateur.py), a reverifier avant de la changer.
+SimConnect==0.4.26
