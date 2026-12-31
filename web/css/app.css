@@ -210,6 +210,9 @@ body.accueil, body.page-vol { height: var(--hauteur-utile, 100dvh); overflow: hi
 /* --- Carte : blocs posés sur la carte, fonds de plan, bulles, contrôles ---------------------------------------------- */
 .carte { position: relative; min-height: 0; min-width: 0; background: var(--surface); }
 .bloc-carte { background: color-mix(in srgb, var(--carte) 94%, transparent); border-radius: var(--forme-l); box-shadow: var(--elevation-2); font-size: 0.85rem; }
+/* Attribution vide (changement de fond) : invisible mais à sa place. MapLibre l'ôte de la page, et les blocs au-dessus sautent sous le pointeur. */
+.maplibregl-ctrl-bottom-right > .maplibregl-ctrl-attrib.maplibregl-attrib-empty { display: block; visibility: hidden; box-sizing: content-box; min-height: 20px;
+  margin: 10px; padding-block: 2px; }
 .bloc-fonds { padding: 4px; border-radius: 999px; max-width: calc(100vw - 20px); }
 .boutons-fonds { display: flex; gap: 2px; }
 .boutons-fonds .roue { display: grid; place-items: center; padding: 3px 7px; }

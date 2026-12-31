@@ -333,9 +333,12 @@ class TestPagesDansFirefox(unittest.TestCase):
             time.sleep(0.2)
         self.fail(f"réglage jamais arrivé au serveur : {self.reglages_serveur()}")
 
-    # Roue après un changement de fond : le bloc saute de 44 px pendant que l'attribution du nouveau fond remplace l'ancienne, et un clic au pointeur
-    # tomberait parfois à côté
-    CLIC_ROUE = "document.querySelector('.boutons-fonds .roue').click()"
+    # Hauteurs successives du bloc des fonds, image par image, jusqu'à ce que l'attribution du nouveau fond ait remplacé l'ancienne
+    SUIVRE_BLOC = """(() => { const h = window.hauteurs = new Set(), attribution = document.querySelector('.maplibregl-ctrl-attrib');
+        window.vides = 0;
+        const image = () => { h.add(Math.round(document.querySelector('.boutons-fonds').getBoundingClientRect().bottom));
+            window.vides += attribution.classList.contains('maplibregl-attrib-empty'); requestAnimationFrame(image); };
+        image(); })()"""
 
     def test_fond_de_plan_regle_et_memorise_sur_le_serveur(self):
         """Choix du fond et réglages propres à ce fond : enregistrés sur le serveur, retrouvés sur un autre navigateur."""
@@ -344,8 +347,12 @@ class TestPagesDansFirefox(unittest.TestCase):
             n.aller(url, attendre="document.querySelectorAll('.boutons-fonds button').length > 0")
             self.assertEqual(n.evaluer("[...document.querySelectorAll('.boutons-fonds button')].map((b) => b.textContent || 'roue')"),
                              ["IGN", "Ortho", "Topo", "OSM", "SENT", "roue"])           # même ordre que tracker
+            n.attendre("document.querySelector('.maplibregl-ctrl-attrib').textContent.includes('IGN')")
+            n.evaluer(self.SUIVRE_BLOC)
             n.cliquer(".boutons-fonds button[title='Photographies aériennes IGN']")
-            n.evaluer(self.CLIC_ROUE)
+            n.attendre("window.vides > 0 && !document.querySelector('.maplibregl-attrib-empty')", 10)
+            self.assertEqual(n.evaluer("window.hauteurs.size"), 1, "le bloc des fonds saute quand le fond change")
+            n.cliquer(".boutons-fonds .roue")
             n.attendre("document.querySelector('.reglages-fond p')")                                  # fenêtre ouverte avant d'y lire
             self.assertEqual(n.evaluer("document.querySelector('.reglages-fond p').firstChild.textContent"), "Photographies aériennes IGN")
             n.evaluer("""(() => { const c = document.querySelectorAll('.reglages-fond input[type=range]')[1];
@@ -663,7 +670,7 @@ class TestPagesDansFirefox(unittest.TestCase):
                              [["color-relief", "mnt-fond"], ["hillshade", "mnt-fond"]])
             self.attendre_serveur(lambda r: r["fond_vol"] == "relief")
             # roue du Relief : ombrage, seuils (refusés sur place s'ils ne conviennent pas), légende
-            n.evaluer(self.CLIC_ROUE)
+            n.cliquer(".boutons-fonds .roue")
             n.attendre("document.querySelector('.reglages-fond .seuils')")
             self.assertEqual(len(n.evaluer(legende)), 9)
             n.evaluer("(() => { const c = document.querySelector('.reglages-fond input[type=range]'); c.value = 1; c.dispatchEvent(new Event('input')); })()")
@@ -677,7 +684,7 @@ class TestPagesDansFirefox(unittest.TestCase):
             n.evaluer(choisir.format("Pente"))
             n.attendre("pageVol.carte.getSource('pente-fond') && pageVol.carte.getLayer('fond-relief-couleurs').type === 'raster'", 10)
             n.attendre(f"{legende}.length === 8 && {legende}[0] === '< 5°'", 5)
-            n.evaluer("document.querySelector('.reglages-fond .pastille-palier').click()")             # pas au pointeur : voir CLIC_ROUE
+            n.cliquer(".reglages-fond .pastille-palier")
             n.attendre("document.querySelectorAll('.reglages-fond .palette-palier button').length === 16", 5)
             n.evaluer("document.querySelector('.reglages-fond .palette-palier button[title=rouge]').click()")
             n.attendre("pageVol.carte.getSource('pente-fond').tiles[0].includes('/0-e31a1c_')", 5)
@@ -699,7 +706,7 @@ class TestPagesDansFirefox(unittest.TestCase):
             # retour à un fond raster : couches et sources du relief retirées, les quatre curseurs de nouveau dans la roue
             autre.evaluer(choisir.format("OSM"))
             autre.attendre("pageVol.carte.getLayer('fond') && !pageVol.carte.getLayer('fond-relief-couleurs') && !pageVol.carte.getSource('mnt-fond') && !pageVol.carte.getSource('pente-fond')", 10)
-            autre.evaluer(self.CLIC_ROUE)
+            autre.cliquer(".boutons-fonds .roue")
             autre.attendre("document.querySelectorAll('.reglages-fond input[type=range]').length === 4")
             self.assertEqual([e for e in autre.erreurs() if "AJAXError" not in e], [])
 
