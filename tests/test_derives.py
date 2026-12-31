@@ -240,14 +240,11 @@ class TestRoutesDeLecture(Base):
 
 class TestPagesStatiques(Base):
     def test_la_racine_sert_la_page_d_accueil_s_il_y_en_a_une(self):
-        (configuration.WEB / "essai.txt").write_text("bonjour", encoding="utf-8")
-        try:
-            reponse = self.client.get("/essai.txt")
-            self.assertEqual((reponse.status_code, reponse.text), (200, "bonjour"))
+        for chemin, fichier in (("/", "index.html"), ("/css/app.css", "css/app.css")):         # fichiers livrés : web/ est servi en vrai, ne rien y écrire
+            reponse = self.client.get(chemin)
+            self.assertEqual((reponse.status_code, reponse.content), (200, (configuration.WEB / fichier).read_bytes()))
             self.assertEqual(reponse.headers["cache-control"], "no-cache")
             self.assertIn("frame-ancestors 'none'", reponse.headers["content-security-policy"])
-        finally:
-            (configuration.WEB / "essai.txt").unlink()
 
     def test_l_api_n_est_jamais_masquee_par_les_pages(self):
         self.assertEqual(self.client.get("/api/vols").json(), {"vols": []})

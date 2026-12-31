@@ -333,6 +333,10 @@ class TestPagesDansFirefox(unittest.TestCase):
             time.sleep(0.2)
         self.fail(f"réglage jamais arrivé au serveur : {self.reglages_serveur()}")
 
+    # Roue après un changement de fond : le bloc saute de 44 px pendant que l'attribution du nouveau fond remplace l'ancienne, et un clic au pointeur
+    # tomberait parfois à côté
+    CLIC_ROUE = "document.querySelector('.boutons-fonds .roue').click()"
+
     def test_fond_de_plan_regle_et_memorise_sur_le_serveur(self):
         """Choix du fond et réglages propres à ce fond : enregistrés sur le serveur, retrouvés sur un autre navigateur."""
         url = f"{self.serveur.url}/"
@@ -341,7 +345,7 @@ class TestPagesDansFirefox(unittest.TestCase):
             self.assertEqual(n.evaluer("[...document.querySelectorAll('.boutons-fonds button')].map((b) => b.textContent || 'roue')"),
                              ["IGN", "Ortho", "Topo", "OSM", "SENT", "roue"])           # même ordre que tracker
             n.cliquer(".boutons-fonds button[title='Photographies aériennes IGN']")
-            n.cliquer(".boutons-fonds .roue")
+            n.evaluer(self.CLIC_ROUE)
             n.attendre("document.querySelector('.reglages-fond p')")                                  # fenêtre ouverte avant d'y lire
             self.assertEqual(n.evaluer("document.querySelector('.reglages-fond p').firstChild.textContent"), "Photographies aériennes IGN")
             n.evaluer("""(() => { const c = document.querySelectorAll('.reglages-fond input[type=range]')[1];
@@ -523,7 +527,9 @@ class TestPagesDansFirefox(unittest.TestCase):
             self.assertEqual(n.erreurs(), [])
 
     # --- Vue 3D de la page d'un vol (relief d'essai généré dans le navigateur : aucun accès à Internet) ------------------------------
-    EN_3D = "pageVol.en3d && pageVol.carte.getTerrain() && pageVol.carte.getLayer('trace-3d') && Math.abs(pageVol.carte.getPitch() - 45) < 0.5"
+    # Le bouton change en dernier, une fois l'inclinaison finie : l'angle seul serait atteint juste avant
+    EN_3D = ("pageVol.en3d && pageVol.carte.getTerrain() && pageVol.carte.getLayer('trace-3d') && Math.abs(pageVol.carte.getPitch() - 45) < 0.5"
+             " && document.querySelector('.relief button').title === 'Vue 2D'")
     EN_2D = ("!pageVol.en3d && !pageVol.carte.getTerrain() && !pageVol.carte.getLayer('trace-3d') && !pageVol.carte.getSource('mnt')"
              " && pageVol.carte.getPitch() === 0 && pageVol.carte.getMaxPitch() === 0 && !document.querySelector('.relief button').disabled")
 
@@ -598,7 +604,7 @@ class TestPagesDansFirefox(unittest.TestCase):
             self.attendre_serveur(lambda r: r["vol"]["en3d"] is True)
             self.assertEqual(autre.erreurs(), [])
         with self.onglet(1400, 900) as n:                                        # quittée en 3D : la page s'y ouvre, le bouton le montre
-            n.aller(self.url_3d(), attendre=f"window.pageVol && {self.EN_3D} && document.querySelector('.relief button').title === 'Vue 2D'", delai=40)
+            n.aller(self.url_3d(), attendre=f"window.pageVol && {self.EN_3D}", delai=40)
             self.assertEqual(n.evaluer("document.querySelectorAll('.x3d').length"), 1)
             n.cliquer(".relief button")
             n.attendre(self.EN_2D, 10)
@@ -657,7 +663,7 @@ class TestPagesDansFirefox(unittest.TestCase):
                              [["color-relief", "mnt-fond"], ["hillshade", "mnt-fond"]])
             self.attendre_serveur(lambda r: r["fond_vol"] == "relief")
             # roue du Relief : ombrage, seuils (refusés sur place s'ils ne conviennent pas), légende
-            n.cliquer(".boutons-fonds .roue")
+            n.evaluer(self.CLIC_ROUE)
             n.attendre("document.querySelector('.reglages-fond .seuils')")
             self.assertEqual(len(n.evaluer(legende)), 9)
             n.evaluer("(() => { const c = document.querySelector('.reglages-fond input[type=range]'); c.value = 1; c.dispatchEvent(new Event('input')); })()")
@@ -671,7 +677,7 @@ class TestPagesDansFirefox(unittest.TestCase):
             n.evaluer(choisir.format("Pente"))
             n.attendre("pageVol.carte.getSource('pente-fond') && pageVol.carte.getLayer('fond-relief-couleurs').type === 'raster'", 10)
             n.attendre(f"{legende}.length === 8 && {legende}[0] === '< 5°'", 5)
-            n.cliquer(".reglages-fond .pastille-palier")
+            n.evaluer("document.querySelector('.reglages-fond .pastille-palier').click()")             # pas au pointeur : voir CLIC_ROUE
             n.attendre("document.querySelectorAll('.reglages-fond .palette-palier button').length === 16", 5)
             n.evaluer("document.querySelector('.reglages-fond .palette-palier button[title=rouge]').click()")
             n.attendre("pageVol.carte.getSource('pente-fond').tiles[0].includes('/0-e31a1c_')", 5)
@@ -693,7 +699,7 @@ class TestPagesDansFirefox(unittest.TestCase):
             # retour à un fond raster : couches et sources du relief retirées, les quatre curseurs de nouveau dans la roue
             autre.evaluer(choisir.format("OSM"))
             autre.attendre("pageVol.carte.getLayer('fond') && !pageVol.carte.getLayer('fond-relief-couleurs') && !pageVol.carte.getSource('mnt-fond') && !pageVol.carte.getSource('pente-fond')", 10)
-            autre.cliquer(".boutons-fonds .roue")
+            autre.evaluer(self.CLIC_ROUE)
             autre.attendre("document.querySelectorAll('.reglages-fond input[type=range]').length === 4")
             self.assertEqual([e for e in autre.erreurs() if "AJAXError" not in e], [])
 
